@@ -54,7 +54,7 @@ for(int sr:{44100,48000,96000})for(int k=-1;k<6;k++){
  assert(!a->process(d));
  if(k==-1||k==5)for(int j=0;j<d.numSamples;j++)for(int i=0;i<2;i++){
  assert(ch[i][j]==history[i][j%2]);history[i][j%2]=orig[i][j];}
- for(int j=0;j<d.numSamples;j++)for(auto p:ch){assert(std::isfinite(p[j]));peak=std::max(peak,std::abs(p[j]));sum+=p[j]*p[j];}}
+ for(int j=0;j<d.numSamples;j++)for(auto p:ch){assert(std::isfinite(p[j]));peak=std::max(peak,std::abs(static_cast<double>(p[j])));sum+=p[j]*p[j];}}
  printf("%d %d %.4f %.3f\n",sr,k,peak,sum);assert(peak<4&&sum>1);
  a->setProcessing(0);c->setActive(0);b->release();a->release();c->terminate();c->release();}
 factory->release();assert(((bool(*)())dlsym(lib,"bundleExit"))());}

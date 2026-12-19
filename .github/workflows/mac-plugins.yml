@@ -1,0 +1,33 @@
+name: macOS plugins
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          git clone --depth 1 https://github.com/steinbergmedia/vst3_pluginterfaces.git pluginterfaces
+          bundle=out/dvd.press.vst3
+          exe="$bundle/Contents/MacOS/dvd.press"
+          mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
+          cp Info.plist "$bundle/Contents/"
+          cp pluginterfaces/LICENSE.txt "$bundle/Contents/Resources/Steinberg.txt"
+          flags=(-std=c++17 -O3 -I. -arch arm64 -arch x86_64 -mmacosx-version-min=11.0)
+          clang++ "${flags[@]}" -bundle -fobjc-arc -fvisibility=hidden Press.mm -framework Cocoa -o "$exe"
+          lipo -verify_arch arm64 x86_64 "$exe"
+          codesign --force --sign - "$bundle"
+          codesign --verify --strict "$bundle"
+          clang++ "${flags[@]}" check.cpp -o check
+          ./check "$exe"
+          ditto -c -k --keepParent "$bundle" plugins.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dvd.press-macOS
+          path: plugins.zip
+          if-no-files-found: error
